@@ -1,0 +1,775 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>VA Performance Review</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Segoe UI',Arial,sans-serif;background:#f0f2f5;color:#1a1a2e;min-height:100vh}
+
+/* ── Top bar ── */
+.topbar{background:#1a1a2e;color:#fff;padding:14px 24px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100;box-shadow:0 2px 8px rgba(0,0,0,.3)}
+.topbar h1{font-size:18px;font-weight:700;letter-spacing:.5px}
+.topbar h1 span{color:#7c9dff}
+.topbar-controls{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.topbar-controls select{padding:6px 12px;border-radius:6px;border:none;font-size:13px;cursor:pointer;background:#2d2d50;color:#fff}
+.topbar-controls select:focus{outline:none}
+
+/* ── Buttons ── */
+.btn-primary{background:#7c9dff;color:#fff;font-weight:600;border:none;cursor:pointer;border-radius:8px;padding:8px 18px;font-size:14px}
+.btn-primary:hover{background:#6080e0}
+.btn-danger{background:#ff6b6b;color:#fff;font-weight:600;font-size:12px;padding:4px 10px;border:none;border-radius:5px;cursor:pointer}
+.btn-danger:hover{background:#e05555}
+.btn-sm{padding:5px 10px;font-size:12px;border-radius:5px;border:none;cursor:pointer}
+.btn-outline{background:transparent;border:1px solid #7c9dff;color:#7c9dff;font-size:13px;padding:6px 14px;border-radius:6px;cursor:pointer;font-weight:600}
+.btn-outline:hover{background:#7c9dff;color:#fff}
+.btn-random{background:linear-gradient(135deg,#a855f7,#ec4899);color:#fff;font-weight:700;border:none;cursor:pointer;border-radius:8px;padding:8px 18px;font-size:14px;transition:.15s}
+.btn-random:hover{opacity:.88}
+
+/* ── Period pill ── */
+.period-toggle{display:flex;background:#2d2d50;border-radius:20px;overflow:hidden;gap:2px;padding:2px}
+.period-toggle button{background:transparent;color:#aaa;border:none;padding:5px 14px;font-size:12px;cursor:pointer;border-radius:18px;transition:.2s}
+.period-toggle button.active{background:#7c9dff;color:#fff;font-weight:600}
+
+/* ── Manager filter ── */
+.manager-tabs{display:flex;gap:6px;padding:16px 24px 0;flex-wrap:wrap}
+.manager-tabs button{padding:7px 18px;border-radius:20px;border:2px solid transparent;background:#fff;color:#666;font-size:13px;font-weight:600;cursor:pointer;transition:.2s;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.manager-tabs button.active{background:#1a1a2e;color:#fff;border-color:#1a1a2e}
+.manager-tabs button:hover:not(.active){border-color:#7c9dff;color:#7c9dff}
+
+/* ── Main tabs ── */
+.main-tabs{display:flex;padding:16px 24px 0;border-bottom:2px solid #dde}
+.main-tabs button{padding:10px 22px;background:transparent;border:none;font-size:14px;font-weight:600;color:#888;cursor:pointer;border-bottom:3px solid transparent;margin-bottom:-2px;transition:.2s}
+.main-tabs button.active{color:#7c9dff;border-bottom-color:#7c9dff}
+
+/* ── Content ── */
+.content{padding:20px 24px}
+
+/* ── Summary bar ── */
+.summary-bar{display:flex;gap:12px;margin-bottom:18px;flex-wrap:wrap}
+.stat-card{background:#fff;border-radius:10px;padding:12px 18px;box-shadow:0 1px 4px rgba(0,0,0,.07);flex:1;min-width:120px}
+.stat-card .num{font-size:24px;font-weight:700;color:#1a1a2e}
+.stat-card .lbl{font-size:12px;color:#888;margin-top:2px}
+
+/* ── VA cards ── */
+.va-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px}
+.va-card{background:#fff;border-radius:12px;box-shadow:0 2px 8px rgba(0,0,0,.08);overflow:hidden;transition:.2s}
+.va-card:hover{box-shadow:0 4px 16px rgba(0,0,0,.14)}
+.va-card-header{padding:14px 18px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #f0f0f0}
+.va-name{font-size:16px;font-weight:700;display:flex;align-items:center;gap:8px}
+.va-avatar{width:34px;height:34px;border-radius:50%;background:#1a1a2e;color:#7c9dff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px}
+.score-badge{padding:4px 12px;border-radius:12px;font-size:13px;font-weight:700}
+.score-high{background:#e6f9f0;color:#27ae60}
+.score-med{background:#fff8e6;color:#e67e22}
+.score-low{background:#fff0f0;color:#e74c3c}
+.va-card-body{padding:12px 18px}
+.review-item{padding:10px 0;border-bottom:1px solid #f5f5f5}
+.review-item:last-child{border-bottom:none}
+.review-meta{display:flex;justify-content:space-between;align-items:center;margin-bottom:4px}
+.review-date{font-size:12px;color:#888}
+.review-subaccount{font-size:13px;font-weight:600}
+.review-lead{font-size:12px;color:#666}
+.review-feedback{font-size:12px;color:#555;background:#f8f8f8;padding:6px 8px;border-radius:6px;margin-top:6px;border-left:3px solid #7c9dff}
+.checklist-row{display:flex;gap:4px;flex-wrap:wrap;margin-top:6px}
+.check-dot{width:16px;height:16px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:9px;font-weight:700}
+.check-pass{background:#27ae60;color:#fff}
+.check-fail{background:#e74c3c;color:#fff}
+.no-reviews{text-align:center;padding:30px;color:#aaa;font-size:14px}
+
+/* ── Coaching ── */
+.coaching-list{display:flex;flex-direction:column;gap:14px}
+.coaching-card{background:#fff;border-radius:12px;box-shadow:0 2px 8px rgba(0,0,0,.08);padding:18px;border-left:4px solid #7c9dff}
+.coaching-header{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:10px}
+.coaching-meta{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.coaching-va{font-size:16px;font-weight:700}
+.coaching-manager-tag{background:#1a1a2e;color:#7c9dff;font-size:11px;font-weight:700;padding:2px 8px;border-radius:10px}
+.coaching-date{font-size:12px;color:#888}
+.coaching-notes{font-size:14px;color:#333;white-space:pre-wrap;margin-bottom:10px;line-height:1.5}
+.coaching-recording{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:#7c9dff;text-decoration:none;font-weight:600}
+.coaching-recording:hover{text-decoration:underline}
+.coaching-actions{background:#f8f8f8;border-radius:8px;padding:10px 12px;font-size:13px;color:#444;margin-top:8px;border-left:3px solid #e67e22}
+.coaching-followup{font-size:12px;color:#888;margin-top:8px}
+
+/* ── Randomizer ── */
+.rand-panel{background:#fff;border-radius:14px;box-shadow:0 2px 8px rgba(0,0,0,.08);padding:20px;margin-bottom:20px}
+.rand-panel-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;flex-wrap:wrap;gap:10px}
+.rand-panel-title{font-size:16px;font-weight:700;display:flex;align-items:center;gap:8px}
+.rand-panel-title span{font-size:20px}
+.rand-controls{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.rand-va-select{padding:7px 12px;border-radius:7px;border:1px solid #dde;font-size:13px;font-weight:600}
+.rand-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.rand-card{background:linear-gradient(135deg,#1a1a2e 0%,#2a2a4a 100%);color:#fff;border-radius:12px;padding:16px;position:relative;border:2px solid transparent;transition:.2s}
+.rand-card.picked{border-color:#7c9dff}
+.rand-card .rc-industry{font-size:10px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:#7c9dff;margin-bottom:8px}
+.rand-card .rc-name{font-size:18px;font-weight:800;margin-bottom:4px;line-height:1.2}
+.rand-card .rc-sub{font-size:13px;color:#aac4ff;margin-bottom:6px}
+.rand-card .rc-status{display:inline-block;padding:2px 8px;border-radius:8px;font-size:11px;font-weight:700;background:rgba(124,157,255,.2);color:#c4d4ff}
+.rand-card .rc-date{font-size:11px;color:#666;margin-top:6px}
+.rand-card .rc-retry{position:absolute;top:10px;right:10px;background:rgba(255,255,255,.12);border:none;color:#fff;border-radius:6px;padding:4px 10px;font-size:11px;cursor:pointer;font-weight:600}
+.rand-card .rc-retry:hover{background:rgba(255,255,255,.22)}
+.rand-card .rc-use{width:100%;margin-top:12px;padding:8px;border-radius:8px;border:none;background:#7c9dff;color:#fff;font-weight:700;font-size:13px;cursor:pointer;transition:.2s}
+.rand-card .rc-use:hover{background:#6080e0}
+.rand-loading-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.rand-skeleton{background:linear-gradient(135deg,#e8eaf0,#f5f5f8);border-radius:12px;height:140px;animation:pulse 1.4s ease-in-out infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.5}}
+.rand-counter{font-size:12px;color:#888;text-align:center;margin-top:8px}
+.rand-empty{text-align:center;padding:30px;color:#aaa}
+.rand-empty p{font-size:14px;margin-top:6px}
+
+/* ── Modal ── */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:200;display:flex;align-items:center;justify-content:center;padding:20px}
+.modal{background:#fff;border-radius:14px;width:100%;max-width:560px;max-height:90vh;overflow-y:auto;box-shadow:0 8px 40px rgba(0,0,0,.2)}
+.modal-header{padding:18px 22px;border-bottom:1px solid #eee;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;background:#fff;z-index:10}
+.modal-header h2{font-size:17px;font-weight:700}
+.modal-close{background:none;border:none;font-size:22px;cursor:pointer;color:#888;line-height:1}
+.modal-body{padding:20px 22px;display:flex;flex-direction:column;gap:14px}
+.modal-footer{padding:14px 22px;border-top:1px solid #eee;display:flex;justify-content:flex-end;gap:10px;position:sticky;bottom:0;background:#fff}
+.form-group{display:flex;flex-direction:column;gap:4px}
+.form-group label{font-size:13px;font-weight:600;color:#444}
+.form-group input,.form-group select,.form-group textarea{padding:8px 12px;border:1px solid #dde;border-radius:7px;font-size:13px;font-family:inherit;transition:.2s}
+.form-group input:focus,.form-group select:focus,.form-group textarea:focus{outline:none;border-color:#7c9dff;box-shadow:0 0 0 3px rgba(124,157,255,.15)}
+.form-group textarea{resize:vertical;min-height:80px}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.checklist-section{border:1px solid #eee;border-radius:8px;overflow:hidden}
+.checklist-section-header{background:#f8f8f8;padding:8px 12px;font-size:12px;font-weight:700;color:#555;text-transform:uppercase;letter-spacing:.5px}
+.checklist-item{display:flex;align-items:center;gap:10px;padding:8px 12px;border-top:1px solid #f0f0f0;cursor:pointer}
+.checklist-item:hover{background:#fafafe}
+.checklist-item input[type=checkbox]{width:16px;height:16px;cursor:pointer;accent-color:#7c9dff}
+.checklist-item label{font-size:13px;color:#333;cursor:pointer;flex:1}
+.score-preview{text-align:center;padding:10px;background:#f8f8f8;border-radius:8px;font-size:14px;font-weight:600}
+.prefilled-banner{background:#eef2ff;border:1px solid #c7d2fe;border-radius:8px;padding:10px 14px;font-size:13px;color:#4338ca;display:flex;align-items:center;gap:8px}
+
+/* ── Empty / Loading ── */
+.empty-state{text-align:center;padding:60px 20px;color:#aaa}
+.empty-state p{font-size:15px}
+.loading{text-align:center;padding:60px;color:#aaa;font-size:15px}
+.spinner{display:inline-block;width:32px;height:32px;border:3px solid #dde;border-top-color:#7c9dff;border-radius:50%;animation:spin .7s linear infinite;margin-bottom:12px}
+@keyframes spin{to{transform:rotate(360deg)}}
+.hidden{display:none!important}
+
+@media(max-width:600px){
+  .topbar{flex-direction:column;gap:10px;align-items:flex-start}
+  .content{padding:14px}
+  .form-row{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+
+<!-- Top bar -->
+<div class="topbar">
+  <h1>VA <span>Performance Review</span></h1>
+  <div class="topbar-controls">
+    <div class="period-toggle">
+      <button id="btnP1" class="active" onclick="setPeriod('1st-15th')">1st – 15th</button>
+      <button id="btnP2" onclick="setPeriod('16th-31st')">16th – 31st</button>
+    </div>
+    <select id="selMonth" onchange="loadData()"></select>
+    <select id="selYear"  onchange="loadData()"></select>
+  </div>
+</div>
+
+<!-- Manager filter -->
+<div class="manager-tabs" id="managerTabs"></div>
+
+<!-- Main tabs -->
+<div class="main-tabs">
+  <button class="active" onclick="showTab('reviews',this)">📋 Call Reviews</button>
+  <button onclick="showTab('coaching',this)">🎓 Coaching Log</button>
+</div>
+
+<!-- Content -->
+<div class="content">
+
+  <!-- ═══ Call Reviews tab ═══ -->
+  <div id="tabReviews">
+
+    <!-- Lead Randomizer panel -->
+    <div class="rand-panel">
+      <div class="rand-panel-header">
+        <div class="rand-panel-title"><span>🎲</span> Lead Randomizer</div>
+        <div class="rand-controls">
+          <select id="randVA" class="rand-va-select">
+            <option value="">— Pick a VA —</option>
+          </select>
+          <button class="btn-random" onclick="rollLeads()">Roll 3 Leads</button>
+        </div>
+      </div>
+      <div id="randOutput"></div>
+    </div>
+
+    <!-- Summary + add button -->
+    <div class="summary-bar" id="summaryBar"></div>
+    <div style="display:flex;justify-content:flex-end;margin-bottom:14px">
+      <button class="btn-primary" onclick="openReviewModal()">＋ Add Call Review</button>
+    </div>
+    <div id="reviewsContent" class="loading">
+      <div class="spinner"></div><br>Loading…
+    </div>
+  </div>
+
+  <!-- ═══ Coaching Log tab ═══ -->
+  <div id="tabCoaching" class="hidden">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;flex-wrap:wrap;gap:10px">
+      <div style="display:flex;align-items:center;gap:8px">
+        <label style="font-size:13px;font-weight:600;color:#555">Filter by VA:</label>
+        <select id="selCoachingVA" onchange="renderCoaching()" style="padding:6px 10px;border-radius:6px;border:1px solid #dde;font-size:13px"></select>
+      </div>
+      <button class="btn-primary" onclick="openCoachingModal()">＋ Add Coaching Session</button>
+    </div>
+    <div id="coachingContent" class="loading">
+      <div class="spinner"></div><br>Loading…
+    </div>
+  </div>
+
+</div>
+
+<!-- ═══ Review Modal ═══ -->
+<div id="reviewModal" class="modal-overlay hidden">
+  <div class="modal">
+    <div class="modal-header">
+      <h2>New Call Review</h2>
+      <button class="modal-close" onclick="closeModal('reviewModal')">×</button>
+    </div>
+    <div class="modal-body">
+      <div id="prefilledBanner" class="prefilled-banner hidden">🎲 Pre-filled from Lead Randomizer — adjust if needed.</div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Manager *</label>
+          <select id="rManager"></select>
+        </div>
+        <div class="form-group">
+          <label>VA (Core/Flex) *</label>
+          <select id="rVA"></select>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Date of Call *</label>
+          <input type="date" id="rDate">
+        </div>
+        <div class="form-group">
+          <label>Sub-account (Client) *</label>
+          <input type="text" id="rSubAccount" placeholder="e.g. Pro Roofing Solutions">
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Lead Name</label>
+        <input type="text" id="rLeadName" placeholder="e.g. John Smith">
+      </div>
+      <div class="checklist-section">
+        <div class="checklist-section-header">Performance Checklist</div>
+        <div id="rChecklist"></div>
+      </div>
+      <div class="score-preview" id="rScorePreview">Score: 0 / 11 (0%)</div>
+      <div class="form-group">
+        <label>Manager Feedback / Notes</label>
+        <textarea id="rFeedback" placeholder="Coaching notes, observations, action items…" style="min-height:100px"></textarea>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-sm" style="background:#f0f0f0;color:#555" onclick="closeModal('reviewModal')">Cancel</button>
+      <button class="btn-primary btn-sm" onclick="submitReview()">Save Review</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ Coaching Modal ═══ -->
+<div id="coachingModal" class="modal-overlay hidden">
+  <div class="modal">
+    <div class="modal-header">
+      <h2>New Coaching Session</h2>
+      <button class="modal-close" onclick="closeModal('coachingModal')">×</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-row">
+        <div class="form-group">
+          <label>Manager *</label>
+          <select id="cManager"></select>
+        </div>
+        <div class="form-group">
+          <label>VA *</label>
+          <select id="cVA"></select>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Session Date *</label>
+          <input type="date" id="cDate">
+        </div>
+        <div class="form-group">
+          <label>Follow-up Date</label>
+          <input type="date" id="cFollowUp">
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Coaching Notes *</label>
+        <textarea id="cNotes" placeholder="What was discussed, improvements needed, praise…" style="min-height:120px"></textarea>
+      </div>
+      <div class="form-group">
+        <label>Meeting Recording Link</label>
+        <input type="url" id="cRecording" placeholder="https://…">
+      </div>
+      <div class="form-group">
+        <label>Action Items</label>
+        <textarea id="cActions" placeholder="Specific tasks or improvements for the VA…" style="min-height:80px"></textarea>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-sm" style="background:#f0f0f0;color:#555" onclick="closeModal('coachingModal')">Cancel</button>
+      <button class="btn-primary btn-sm" onclick="submitCoaching()">Save Session</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ── State ──────────────────────────────────────────────────
+var meta       = { managers: [], vas: [], checklistItems: [] };
+var allReviews = [];
+var allCoaching= [];
+var state = {
+  period:  '1st-15th',
+  month:   new Date().getMonth() + 1,
+  year:    new Date().getFullYear(),
+  manager: 'All',
+  tab:     'reviews'
+};
+
+// Randomizer state: array of 3 lead slots { lead, excluded }
+var randSlots   = [null, null, null];   // current picks
+var randExclude = [];                   // all keys shown so far (avoid repeats)
+var randVA      = '';                   // currently selected VA for randomizer
+
+// ── Boot ───────────────────────────────────────────────────
+window.addEventListener('load', function() {
+  populateDateSelects();
+  google.script.run
+    .withSuccessHandler(function(m) {
+      meta = m;
+      buildManagerTabs();
+      buildChecklist();
+      buildVADropdowns();
+      loadData();
+    })
+    .withFailureHandler(function(e) { console.error(e); })
+    .getMetadata();
+});
+
+function populateDateSelects() {
+  var months = ['January','February','March','April','May','June',
+                'July','August','September','October','November','December'];
+  var mSel = document.getElementById('selMonth');
+  months.forEach(function(m, i) {
+    var o = document.createElement('option');
+    o.value = i + 1; o.textContent = m;
+    if (i + 1 === state.month) o.selected = true;
+    mSel.appendChild(o);
+  });
+  var ySel = document.getElementById('selYear');
+  var yr = new Date().getFullYear();
+  [yr - 1, yr, yr + 1].forEach(function(y) {
+    var o = document.createElement('option');
+    o.value = y; o.textContent = y;
+    if (y === state.year) o.selected = true;
+    ySel.appendChild(o);
+  });
+}
+
+function buildManagerTabs() {
+  var wrap = document.getElementById('managerTabs');
+  wrap.innerHTML = '';
+  ['All'].concat(meta.managers).forEach(function(m) {
+    var btn = document.createElement('button');
+    btn.textContent = m === 'All' ? '👥 All' : '👤 ' + m;
+    if (m === state.manager) btn.classList.add('active');
+    btn.onclick = function() {
+      state.manager = m;
+      document.querySelectorAll('.manager-tabs button').forEach(function(b) { b.classList.remove('active'); });
+      btn.classList.add('active');
+      loadData();
+    };
+    wrap.appendChild(btn);
+  });
+}
+
+function buildVADropdowns() {
+  // Randomizer VA select
+  var randSel = document.getElementById('randVA');
+  randSel.innerHTML = '<option value="">— Pick a VA —</option>';
+  meta.vas.forEach(function(v) {
+    var o = document.createElement('option'); o.value = v; o.textContent = v; randSel.appendChild(o);
+  });
+
+  // Coaching VA filter
+  var coachSel = document.getElementById('selCoachingVA');
+  coachSel.innerHTML = '<option value="All">All VAs</option>';
+  meta.vas.forEach(function(v) {
+    var o = document.createElement('option'); o.value = v; o.textContent = v; coachSel.appendChild(o);
+  });
+
+  // Modal selects
+  ['rManager','cManager'].forEach(function(id) {
+    var s = document.getElementById(id);
+    s.innerHTML = '<option value="">— Select —</option>';
+    meta.managers.forEach(function(m) {
+      var o = document.createElement('option'); o.value = m; o.textContent = m; s.appendChild(o);
+    });
+  });
+  ['rVA','cVA'].forEach(function(id) {
+    var s = document.getElementById(id);
+    s.innerHTML = '<option value="">— Select —</option>';
+    meta.vas.forEach(function(v) {
+      var o = document.createElement('option'); o.value = v; o.textContent = v; s.appendChild(o);
+    });
+  });
+}
+
+function buildChecklist() {
+  var wrap = document.getElementById('rChecklist');
+  wrap.innerHTML = '';
+  meta.checklistItems.forEach(function(item) {
+    var div = document.createElement('div');
+    div.className = 'checklist-item';
+    div.innerHTML = '<input type="checkbox" id="chk_' + item.key + '" onchange="updateScorePreview()">'
+                  + '<label for="chk_' + item.key + '">' + item.label + '</label>';
+    wrap.appendChild(div);
+  });
+}
+
+// ── Filters ────────────────────────────────────────────────
+function setPeriod(p) {
+  state.period = p;
+  document.getElementById('btnP1').classList.toggle('active', p === '1st-15th');
+  document.getElementById('btnP2').classList.toggle('active', p === '16th-31st');
+  // Reset randomizer when period changes
+  randSlots   = [null, null, null];
+  randExclude = [];
+  document.getElementById('randOutput').innerHTML = '';
+  loadData();
+}
+
+function showTab(tab, btn) {
+  state.tab = tab;
+  document.getElementById('tabReviews').classList.toggle('hidden', tab !== 'reviews');
+  document.getElementById('tabCoaching').classList.toggle('hidden', tab !== 'coaching');
+  document.querySelectorAll('.main-tabs button').forEach(function(b) { b.classList.remove('active'); });
+  btn.classList.add('active');
+}
+
+// ── Load ───────────────────────────────────────────────────
+function loadData() {
+  state.month = +document.getElementById('selMonth').value;
+  state.year  = +document.getElementById('selYear').value;
+  var f = { manager: state.manager, period: state.period, month: state.month, year: state.year };
+
+  document.getElementById('reviewsContent').innerHTML  = '<div class="loading"><div class="spinner"></div><br>Loading…</div>';
+  document.getElementById('coachingContent').innerHTML = '<div class="loading"><div class="spinner"></div><br>Loading…</div>';
+
+  google.script.run
+    .withSuccessHandler(function(data) { allReviews = data; renderReviews(); })
+    .withFailureHandler(function(e) { document.getElementById('reviewsContent').innerHTML = '<p style="color:red;padding:20px">Error loading reviews.</p>'; })
+    .getCallReviews(f);
+
+  google.script.run
+    .withSuccessHandler(function(data) { allCoaching = data; renderCoaching(); })
+    .withFailureHandler(function(e) { document.getElementById('coachingContent').innerHTML = '<p style="color:red;padding:20px">Error loading coaching log.</p>'; })
+    .getCoachingLogs(f);
+}
+
+// ── Render Reviews ─────────────────────────────────────────
+function renderReviews() {
+  var wrap = document.getElementById('reviewsContent');
+  var byVA = {};
+  allReviews.forEach(function(r) {
+    var va = r['VA'] || 'Unknown';
+    if (!byVA[va]) byVA[va] = [];
+    byVA[va].push(r);
+  });
+
+  var total    = allReviews.length;
+  var avgScore = total ? Math.round(allReviews.reduce(function(s, r) { return s + (Number(r['Score']) || 0); }, 0) / total) : 0;
+  document.getElementById('summaryBar').innerHTML =
+    '<div class="stat-card"><div class="num">' + total + '</div><div class="lbl">Reviews This Period</div></div>' +
+    '<div class="stat-card"><div class="num">' + avgScore + '%</div><div class="lbl">Avg Score</div></div>' +
+    '<div class="stat-card"><div class="num">' + Object.keys(byVA).length + '</div><div class="lbl">VAs Reviewed</div></div>';
+
+  if (!total) {
+    wrap.innerHTML = '<div class="empty-state"><p>No reviews yet for this period.<br>Use <strong>Roll 3 Leads</strong> above or <strong>+ Add Call Review</strong> to get started.</p></div>';
+    return;
+  }
+
+  var checks = meta.checklistItems;
+  var html = '<div class="va-grid">';
+  Object.keys(byVA).sort().forEach(function(va) {
+    var reviews    = byVA[va];
+    var lastScore  = Number(reviews[reviews.length - 1]['Score']) || 0;
+    var sCls       = lastScore >= 80 ? 'score-high' : lastScore >= 60 ? 'score-med' : 'score-low';
+    var initials   = va.slice(0, 2).toUpperCase();
+    var manager    = reviews[0]['Manager'] || '';
+    var revHtml    = '';
+
+    reviews.slice().reverse().forEach(function(r) {
+      var sc   = Number(r['Score']) || 0;
+      var date = r['Date'] ? new Date(r['Date']).toLocaleDateString('en-US', { month:'short', day:'numeric' }) : '';
+      var sCls2= sc >= 80 ? 'score-high' : sc >= 60 ? 'score-med' : 'score-low';
+      var dots = checks.map(function(c) {
+        var v   = r[c.label];
+        var ok  = v === true || v === 'TRUE' || v === 'true';
+        return '<span class="check-dot ' + (ok ? 'check-pass' : 'check-fail') + '" title="' + c.label + '">' + (ok ? '✓' : '✗') + '</span>';
+      }).join('');
+      var fb = r['Feedback'] ? '<div class="review-feedback">' + r['Feedback'] + '</div>' : '';
+      var rid = r['ID'] || '';
+      revHtml += '<div class="review-item">'
+        + '<div class="review-meta">'
+        +   '<div><div class="review-subaccount">' + (r['Sub-account'] || '—') + '</div>'
+        +   '<div class="review-lead">' + (r['Lead Name'] || '') + ' &nbsp;·&nbsp; <span class="review-date">' + date + '</span></div></div>'
+        +   '<div style="display:flex;align-items:center;gap:6px">'
+        +     '<span class="score-badge ' + sCls2 + '">' + sc + '%</span>'
+        +     (rid ? '<button class="btn-danger btn-sm" onclick="deleteReview(\'' + rid + '\')">✕</button>' : '')
+        +   '</div>'
+        + '</div>'
+        + '<div class="checklist-row">' + dots + '</div>' + fb
+        + '</div>';
+    });
+
+    html += '<div class="va-card">'
+      + '<div class="va-card-header">'
+      +   '<div class="va-name"><div class="va-avatar">' + initials + '</div>'
+      +   '<div><div>' + va + '</div><div style="font-size:11px;color:#888;font-weight:400">' + manager + '</div></div></div>'
+      +   '<span class="score-badge ' + sCls + '">' + lastScore + '%</span>'
+      + '</div>'
+      + '<div class="va-card-body">' + (revHtml || '<div class="no-reviews">No reviews yet</div>') + '</div>'
+      + '</div>';
+  });
+
+  wrap.innerHTML = html + '</div>';
+}
+
+// ── Render Coaching ────────────────────────────────────────
+function renderCoaching() {
+  var wrap  = document.getElementById('coachingContent');
+  var vaFil = document.getElementById('selCoachingVA').value;
+  var list  = vaFil === 'All' ? allCoaching : allCoaching.filter(function(c) { return c['VA'] === vaFil; });
+
+  if (!list.length) {
+    wrap.innerHTML = '<div class="empty-state"><p>No coaching sessions for this period. Hit <strong>+ Add Coaching Session</strong> to log one.</p></div>';
+    return;
+  }
+
+  var html = '<div class="coaching-list">';
+  list.slice().reverse().forEach(function(c) {
+    var date   = c['Date'] ? new Date(c['Date']).toLocaleDateString('en-US', { weekday:'short', month:'short', day:'numeric', year:'numeric' }) : '';
+    var recLink= c['Recording Link'] ? '<a class="coaching-recording" href="' + c['Recording Link'] + '" target="_blank">▶ Meeting Recording</a>' : '';
+    var actions= c['Action Items']   ? '<div class="coaching-actions"><strong>Action Items:</strong><br>' + c['Action Items'] + '</div>' : '';
+    var followup= c['Follow-up Date'] ? '<div class="coaching-followup">📅 Follow-up: ' + new Date(c['Follow-up Date']).toLocaleDateString('en-US', { month:'short', day:'numeric' }) + '</div>' : '';
+    var cid    = c['ID'] || '';
+    html += '<div class="coaching-card">'
+      + '<div class="coaching-header">'
+      +   '<div class="coaching-meta"><span class="coaching-va">' + (c['VA'] || '—') + '</span>'
+      +   '<span class="coaching-manager-tag">' + (c['Manager'] || '') + '</span>'
+      +   '<span class="coaching-date">' + date + '</span></div>'
+      +   (cid ? '<button class="btn-danger btn-sm" onclick="deleteCoaching(\'' + cid + '\')">✕</button>' : '')
+      + '</div>'
+      + '<div class="coaching-notes">' + (c['Coaching Notes'] || '') + '</div>'
+      + recLink + actions + followup
+      + '</div>';
+  });
+  wrap.innerHTML = html + '</div>';
+}
+
+// ── Lead Randomizer ────────────────────────────────────────
+function rollLeads() {
+  var va = document.getElementById('randVA').value;
+  if (!va) { alert('Please select a VA first.'); return; }
+
+  randVA      = va;
+  randSlots   = [null, null, null];
+  randExclude = [];
+
+  fetchSlots([0, 1, 2]);
+}
+
+function retrySlot(index) {
+  // Exclude the current pick in that slot
+  if (randSlots[index]) randExclude.push(randSlots[index].key);
+  randSlots[index] = null;
+  fetchSlots([index]);
+}
+
+function fetchSlots(indices) {
+  var output = document.getElementById('randOutput');
+
+  // Show skeleton for loading slots
+  renderRandGrid(true, indices);
+
+  google.script.run
+    .withSuccessHandler(function(result) {
+      if (!result.found || !result.leads.length) {
+        // No leads found for these slots — mark as empty
+        indices.forEach(function(i) { randSlots[i] = { empty: true }; });
+      } else {
+        var picked = result.leads;
+        indices.forEach(function(i, idx) {
+          randSlots[i] = picked[idx] || { empty: true };
+          if (picked[idx]) randExclude.push(picked[idx].key);
+        });
+      }
+      renderRandGrid(false, []);
+    })
+    .withFailureHandler(function(e) {
+      indices.forEach(function(i) { randSlots[i] = { empty: true, error: true }; });
+      renderRandGrid(false, []);
+    })
+    .getRandomLeads({
+      va:      randVA,
+      period:  state.period,
+      month:   state.month,
+      year:    state.year,
+      exclude: randExclude,
+      count:   indices.length
+    });
+}
+
+function renderRandGrid(loading, loadingIndices) {
+  var html = '<div class="rand-grid">';
+  for (var i = 0; i < 3; i++) {
+    if (loading && loadingIndices.indexOf(i) !== -1) {
+      html += '<div class="rand-skeleton"></div>';
+      continue;
+    }
+    var slot = randSlots[i];
+    if (!slot) {
+      html += '<div class="rand-skeleton"></div>';
+      continue;
+    }
+    if (slot.empty) {
+      html += '<div class="rand-card" style="display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:120px">'
+        + '<div style="font-size:24px;margin-bottom:8px">🤷</div>'
+        + '<div style="font-size:13px;color:#666;text-align:center">No more reviewable leads<br>for this VA / period</div>'
+        + '</div>';
+      continue;
+    }
+    var dateStr = slot.date ? new Date(slot.date + 'T00:00:00').toLocaleDateString('en-US', { month:'short', day:'numeric' }) : '';
+    var idx = i; // capture for onclick
+    html += '<div class="rand-card" id="rand_slot_' + i + '">'
+      + '<button class="rc-retry" onclick="retrySlot(' + idx + ')">🔄 Retry</button>'
+      + '<div class="rc-industry">' + (slot.industry || '') + '</div>'
+      + '<div class="rc-name">' + (slot.leadName || '(no name)') + '</div>'
+      + '<div class="rc-sub">' + (slot.subAccount || '—') + '</div>'
+      + '<span class="rc-status">' + (slot.status || '') + '</span>'
+      + '<div class="rc-date">' + dateStr + '</div>'
+      + '<button class="rc-use" onclick="useLeadForReview(' + idx + ')">✓ Review This Lead</button>'
+      + '</div>';
+  }
+  html += '</div>';
+  document.getElementById('randOutput').innerHTML = html;
+}
+
+function useLeadForReview(slotIndex) {
+  var lead = randSlots[slotIndex];
+  if (!lead || lead.empty) return;
+
+  // Pre-fill the review modal
+  document.getElementById('rVA').value         = lead.va || '';
+  document.getElementById('rDate').value        = lead.date || new Date().toISOString().split('T')[0];
+  document.getElementById('rSubAccount').value  = lead.subAccount || '';
+  document.getElementById('rLeadName').value    = lead.leadName || '';
+
+  document.getElementById('prefilledBanner').classList.remove('hidden');
+  updateScorePreview();
+  document.getElementById('reviewModal').classList.remove('hidden');
+}
+
+// ── Modal helpers ──────────────────────────────────────────
+function openReviewModal() {
+  document.getElementById('rDate').value = new Date().toISOString().split('T')[0];
+  document.getElementById('prefilledBanner').classList.add('hidden');
+  // clear prefill
+  document.getElementById('rVA').value        = '';
+  document.getElementById('rSubAccount').value= '';
+  document.getElementById('rLeadName').value  = '';
+  meta.checklistItems.forEach(function(c) {
+    var el = document.getElementById('chk_' + c.key);
+    if (el) el.checked = false;
+  });
+  updateScorePreview();
+  document.getElementById('reviewModal').classList.remove('hidden');
+}
+
+function openCoachingModal() {
+  document.getElementById('cDate').value = new Date().toISOString().split('T')[0];
+  document.getElementById('coachingModal').classList.remove('hidden');
+}
+
+function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
+
+document.querySelectorAll('.modal-overlay').forEach(function(o) {
+  o.addEventListener('click', function(e) { if (e.target === o) o.classList.add('hidden'); });
+});
+
+function updateScorePreview() {
+  var total   = meta.checklistItems.length;
+  var checked = meta.checklistItems.filter(function(c) {
+    var el = document.getElementById('chk_' + c.key);
+    return el && el.checked;
+  }).length;
+  var pct = total ? Math.round((checked / total) * 100) : 0;
+  document.getElementById('rScorePreview').textContent = 'Score: ' + checked + ' / ' + total + ' (' + pct + '%)';
+}
+
+// ── Submit ─────────────────────────────────────────────────
+function submitReview() {
+  var manager    = document.getElementById('rManager').value;
+  var va         = document.getElementById('rVA').value;
+  var date       = document.getElementById('rDate').value;
+  var subAccount = document.getElementById('rSubAccount').value.trim();
+  if (!manager || !va || !date || !subAccount) { alert('Please fill in Manager, VA, Date, and Sub-account.'); return; }
+
+  var checkVals = {};
+  meta.checklistItems.forEach(function(c) {
+    var el = document.getElementById('chk_' + c.key);
+    checkVals[c.key] = el ? el.checked : false;
+  });
+  var score = Math.round((Object.values(checkVals).filter(Boolean).length / meta.checklistItems.length) * 100);
+
+  var data = Object.assign({
+    manager: manager, va: va, date: date, subAccount: subAccount,
+    leadName:  document.getElementById('rLeadName').value.trim(),
+    period:    state.period, month: state.month, year: state.year,
+    feedback:  document.getElementById('rFeedback').value.trim(),
+    score:     score
+  }, checkVals);
+
+  google.script.run
+    .withSuccessHandler(function() { closeModal('reviewModal'); loadData(); })
+    .withFailureHandler(function(e) { alert('Error saving review.'); console.error(e); })
+    .saveCallReview(data);
+}
+
+function submitCoaching() {
+  var manager = document.getElementById('cManager').value;
+  var va      = document.getElementById('cVA').value;
+  var date    = document.getElementById('cDate').value;
+  var notes   = document.getElementById('cNotes').value.trim();
+  if (!manager || !va || !date || !notes) { alert('Please fill in Manager, VA, Date, and Coaching Notes.'); return; }
+
+  google.script.run
+    .withSuccessHandler(function() { closeModal('coachingModal'); loadData(); })
+    .withFailureHandler(function(e) { alert('Error saving session.'); console.error(e); })
+    .saveCoachingLog({
+      manager: manager, va: va, date: date,
+      coachingNotes:  notes,
+      recordingLink:  document.getElementById('cRecording').value.trim(),
+      actionItems:    document.getElementById('cActions').value.trim(),
+      followUpDate:   document.getElementById('cFollowUp').value,
+      period: state.period, month: state.month, year: state.year
+    });
+}
+
+// ── Delete ─────────────────────────────────────────────────
+function deleteReview(id)  { if (confirm('Delete this review?'))  google.script.run.withSuccessHandler(loadData).deleteCallReview(id); }
+function deleteCoaching(id){ if (confirm('Delete this session?')) google.script.run.withSuccessHandler(loadData).deleteCoachingLog(id); }
+</script>
+</body>
+</html>
